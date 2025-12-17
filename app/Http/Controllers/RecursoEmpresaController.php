@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\RecursoEmpresa;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class RecursoEmpresaController extends Controller
 {
@@ -26,7 +27,6 @@ class RecursoEmpresaController extends Controller
     // ==============================
     public function store(Request $request)
     {
-        // Si se manda _method=PUT, Laravel lo trata como PUT
         if ($request->_method === 'PUT') {
             return $this->updateAuto($request);
         }
@@ -36,29 +36,41 @@ class RecursoEmpresaController extends Controller
             'portada_url' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:4096',
         ]);
 
-        $rutaCarpeta = public_path('images/empresa');
+        $rutaCarpeta = base_path('storage/app/public/images/empresa');
         if (!file_exists($rutaCarpeta)) mkdir($rutaCarpeta, 0777, true);
 
         $recurso = RecursoEmpresa::first() ?? new RecursoEmpresa();
 
-        // Subir LOGO
+        // ==============================
+        // LOGO
+        // ==============================
         if ($request->hasFile('logo_url')) {
-            if ($recurso->logo_url && file_exists(public_path($recurso->logo_url))) {
-                unlink(public_path($recurso->logo_url));
+            // Eliminar logo anterior
+            if ($recurso->logo_url && file_exists(base_path('public_html/' . $recurso->logo_url))) {
+                unlink(base_path('public_html/' . $recurso->logo_url));
             }
-            $logoName = 'logo_' . time() . '_' . $request->file('logo_url')->getClientOriginalName();
-            $request->file('logo_url')->move($rutaCarpeta, $logoName);
-            $recurso->logo_url = 'images/empresa/' . $logoName;
+
+            $file = $request->file('logo_url');
+            $nombreArchivo = 'logo_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME), '_') . '_' . now()->format('Ymd_His') . '.' . $file->getClientOriginalExtension();
+
+            $file->move($rutaCarpeta, $nombreArchivo);
+            $recurso->logo_url = 'storage/images/empresa/' . $nombreArchivo;
         }
 
-        // Subir PORTADA
+        // ==============================
+        // PORTADA
+        // ==============================
         if ($request->hasFile('portada_url')) {
-            if ($recurso->portada_url && file_exists(public_path($recurso->portada_url))) {
-                unlink(public_path($recurso->portada_url));
+            // Eliminar portada anterior
+            if ($recurso->portada_url && file_exists(base_path('public_html/' . $recurso->portada_url))) {
+                unlink(base_path('public_html/' . $recurso->portada_url));
             }
-            $portadaName = 'portada_' . time() . '_' . $request->file('portada_url')->getClientOriginalName();
-            $request->file('portada_url')->move($rutaCarpeta, $portadaName);
-            $recurso->portada_url = 'images/empresa/' . $portadaName;
+
+            $file = $request->file('portada_url');
+            $nombreArchivo = 'portada_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME), '_') . '_' . now()->format('Ymd_His') . '.' . $file->getClientOriginalExtension();
+
+            $file->move($rutaCarpeta, $nombreArchivo);
+            $recurso->portada_url = 'storage/images/empresa/' . $nombreArchivo;
         }
 
         $recurso->save();
@@ -87,27 +99,33 @@ class RecursoEmpresaController extends Controller
             'portada_url' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:4096',
         ]);
 
-        $rutaCarpeta = public_path('images/empresa');
+        $rutaCarpeta = base_path('storage/app/public/images/empresa');
         if (!file_exists($rutaCarpeta)) mkdir($rutaCarpeta, 0777, true);
 
         // LOGO
         if ($request->hasFile('logo_url')) {
-            if ($recurso->logo_url && file_exists(public_path($recurso->logo_url))) {
-                unlink(public_path($recurso->logo_url));
+            if ($recurso->logo_url && file_exists(base_path('public_html/' . $recurso->logo_url))) {
+                unlink(base_path('public_html/' . $recurso->logo_url));
             }
-            $logoName = 'logo_' . time() . '_' . $request->file('logo_url')->getClientOriginalName();
-            $request->file('logo_url')->move($rutaCarpeta, $logoName);
-            $recurso->logo_url = 'images/empresa/' . $logoName;
+
+            $file = $request->file('logo_url');
+            $nombreArchivo = 'logo_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME), '_') . '_' . now()->format('Ymd_His') . '.' . $file->getClientOriginalExtension();
+
+            $file->move($rutaCarpeta, $nombreArchivo);
+            $recurso->logo_url = 'storage/images/empresa/' . $nombreArchivo;
         }
 
         // PORTADA
         if ($request->hasFile('portada_url')) {
-            if ($recurso->portada_url && file_exists(public_path($recurso->portada_url))) {
-                unlink(public_path($recurso->portada_url));
+            if ($recurso->portada_url && file_exists(base_path('public_html/' . $recurso->portada_url))) {
+                unlink(base_path('public_html/' . $recurso->portada_url));
             }
-            $portadaName = 'portada_' . time() . '_' . $request->file('portada_url')->getClientOriginalName();
-            $request->file('portada_url')->move($rutaCarpeta, $portadaName);
-            $recurso->portada_url = 'images/empresa/' . $portadaName;
+
+            $file = $request->file('portada_url');
+            $nombreArchivo = 'portada_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME), '_') . '_' . now()->format('Ymd_His') . '.' . $file->getClientOriginalExtension();
+
+            $file->move($rutaCarpeta, $nombreArchivo);
+            $recurso->portada_url = 'storage/images/empresa/' . $nombreArchivo;
         }
 
         $recurso->save();
@@ -134,27 +152,33 @@ class RecursoEmpresaController extends Controller
             'portada_url' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:4096',
         ]);
 
-        $rutaCarpeta = public_path('images/empresa');
+        $rutaCarpeta = base_path('storage/app/public/images/empresa');
         if (!file_exists($rutaCarpeta)) mkdir($rutaCarpeta, 0777, true);
 
         // LOGO
         if ($request->hasFile('logo_url')) {
-            if ($recurso->logo_url && file_exists(public_path($recurso->logo_url))) {
-                unlink(public_path($recurso->logo_url));
+            if ($recurso->logo_url && file_exists(base_path('public_html/' . $recurso->logo_url))) {
+                unlink(base_path('public_html/' . $recurso->logo_url));
             }
-            $logoName = 'logo_' . time() . '_' . $request->file('logo_url')->getClientOriginalName();
-            $request->file('logo_url')->move($rutaCarpeta, $logoName);
-            $recurso->logo_url = 'images/empresa/' . $logoName;
+
+            $file = $request->file('logo_url');
+            $nombreArchivo = 'logo_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME), '_') . '_' . now()->format('Ymd_His') . '.' . $file->getClientOriginalExtension();
+
+            $file->move($rutaCarpeta, $nombreArchivo);
+            $recurso->logo_url = 'storage/images/empresa/' . $nombreArchivo;
         }
 
         // PORTADA
         if ($request->hasFile('portada_url')) {
-            if ($recurso->portada_url && file_exists(public_path($recurso->portada_url))) {
-                unlink(public_path($recurso->portada_url));
+            if ($recurso->portada_url && file_exists(base_path('public_html/' . $recurso->portada_url))) {
+                unlink(base_path('public_html/' . $recurso->portada_url));
             }
-            $portadaName = 'portada_' . time() . '_' . $request->file('portada_url')->getClientOriginalName();
-            $request->file('portada_url')->move($rutaCarpeta, $portadaName);
-            $recurso->portada_url = 'images/empresa/' . $portadaName;
+
+            $file = $request->file('portada_url');
+            $nombreArchivo = 'portada_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME), '_') . '_' . now()->format('Ymd_His') . '.' . $file->getClientOriginalExtension();
+
+            $file->move($rutaCarpeta, $nombreArchivo);
+            $recurso->portada_url = 'storage/images/empresa/' . $nombreArchivo;
         }
 
         $recurso->save();
@@ -165,3 +189,4 @@ class RecursoEmpresaController extends Controller
         ]);
     }
 }
+

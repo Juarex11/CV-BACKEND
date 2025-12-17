@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Categoria;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class CategoriaController extends Controller
 {
@@ -28,11 +29,29 @@ class CategoriaController extends Controller
         $categoria->descripcion = $request->descripcion;
         $categoria->estado = $request->estado;
 
-        // Subir imagen si existe
+        // --- Manejo de imagen ---
         if ($request->hasFile('imagen')) {
-            $filename = time() . '_' . $request->file('imagen')->getClientOriginalName();
-            $request->file('imagen')->move(public_path('images/categorias'), $filename);
-            $categoria->imagen_url = "images/categorias/" . $filename;
+            $file = $request->file('imagen');
+
+            // Generar nombre limpio y único
+            $nombreLimpio = Str::slug($request->nombre, '_');
+            $timestamp = now()->format('Ymd_His');
+            $extension = $file->getClientOriginalExtension();
+            $nombreArchivo = "{$nombreLimpio}_{$timestamp}.{$extension}";
+
+            // Ruta destino dentro de storage
+            $rutaDestino = base_path('storage/app/public/images/categorias');
+
+            // Crear carpeta si no existe
+            if (!file_exists($rutaDestino)) {
+                mkdir($rutaDestino, 0777, true);
+            }
+
+            // Mover el archivo
+            $file->move($rutaDestino, $nombreArchivo);
+
+            // Guardar en la BD la ruta visible (a través del symlink)
+            $categoria->imagen_url = "storage/images/categorias/" . $nombreArchivo;
         }
 
         $categoria->save();
@@ -71,30 +90,34 @@ class CategoriaController extends Controller
             'imagen' => 'nullable|image|mimes:jpeg,png,jpg|max:2048'
         ]);
 
-        // ✅ Solo actualiza los campos enviados
-        if ($request->filled('nombre')) {
-            $categoria->nombre = $request->nombre;
-        }
-        if ($request->filled('descripcion')) {
-            $categoria->descripcion = $request->descripcion;
-        }
-        if ($request->has('estado')) {
-            $categoria->estado = $request->estado;
-        }
+        if ($request->filled('nombre')) $categoria->nombre = $request->nombre;
+        if ($request->filled('descripcion')) $categoria->descripcion = $request->descripcion;
+        if ($request->has('estado')) $categoria->estado = $request->estado;
 
-        // ✅ Subir nueva imagen solo si se manda una
+        // --- Actualizar imagen ---
         if ($request->hasFile('imagen')) {
-            // Eliminar la anterior si existe
-            if ($categoria->imagen_url && file_exists(public_path($categoria->imagen_url))) {
-                unlink(public_path($categoria->imagen_url));
+            // Borrar imagen anterior
+            if ($categoria->imagen_url && file_exists(base_path('public_html/' . $categoria->imagen_url))) {
+                unlink(base_path('public_html/' . $categoria->imagen_url));
             }
 
-            $filename = time() . '_' . $request->file('imagen')->getClientOriginalName();
-            $request->file('imagen')->move(public_path('images/categorias'), $filename);
-            $categoria->imagen_url = "images/categorias/" . $filename;
+            $file = $request->file('imagen');
+            $nombreLimpio = Str::slug($request->nombre ?? $categoria->nombre, '_');
+            $timestamp = now()->format('Ymd_His');
+            $extension = $file->getClientOriginalExtension();
+            $nombreArchivo = "{$nombreLimpio}_{$timestamp}.{$extension}";
+
+            $rutaDestino = base_path('storage/app/public/images/categorias');
+
+            if (!file_exists($rutaDestino)) {
+                mkdir($rutaDestino, 0777, true);
+            }
+
+            $file->move($rutaDestino, $nombreArchivo);
+
+            $categoria->imagen_url = "storage/images/categorias/" . $nombreArchivo;
         }
 
-        // ✅ Guardar sin cambiar la ID
         $categoria->save();
 
         return response()->json([
@@ -112,9 +135,9 @@ class CategoriaController extends Controller
             return response()->json(['message' => 'Categoría no encontrada'], 404);
         }
 
-        // Eliminar imagen asociada si existe
-        if ($categoria->imagen_url && file_exists(public_path($categoria->imagen_url))) {
-            unlink(public_path($categoria->imagen_url));
+        // Eliminar imagen física si existe
+        if ($categoria->imagen_url && file_exists(base_path('public_html/' . $categoria->imagen_url))) {
+            unlink(base_path('public_html/' . $categoria->imagen_url));
         }
 
         $categoria->delete();

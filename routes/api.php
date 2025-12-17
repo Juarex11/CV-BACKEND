@@ -8,9 +8,9 @@ use App\Http\Controllers\EmpresaController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\AdministradorController;
 use App\Http\Controllers\RecursoEmpresaController;
-
+use App\Http\Controllers\NegocioController;
 use Illuminate\Support\Facades\Route;
-
+use App\Models\Producto;
 // ================== CATEGORIA ==================
 Route::apiResource('categorias', CategoriaController::class);
 
@@ -47,8 +47,14 @@ Route::post('/recursos-empresa', [RecursoEmpresaController::class, 'store']);
 // actualizar por ID (opcional, si quieres hacerlo por ID manualmente)
 Route::post('/recursos-empresa/{id}', [RecursoEmpresaController::class, 'update']);
 
+// ================== NEGOCIOS ==================
+Route::apiResource('negocios', NegocioController::class);
 
+Route::post('/negocios/{id}/productos', [NegocioController::class, 'asignarProductos']);
 
+Route::get('/productos/libres', [ProductoController::class, 'productosLibres']);
+
+Route::put('/productos/{id}/quitar-negocio', [ProductoController::class, 'quitarDelNegocio']);
 
 // ================== RUTA RAIZ ==================
 Route::get('/', function() {

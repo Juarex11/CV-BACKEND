@@ -21,4 +21,9 @@ class Producto extends Model
         'descripcion',
         'estado'
     ];
+
+      public function negocio()
+    {
+        return $this->belongsTo(Negocio::class, 'id_negocio');
+    }
 }
